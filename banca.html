@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banca do Mané - Fazer Pedido</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f4f6f5;
+      color: #1f2924;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      border-bottom: 4px solid #1e3d2f;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      color: #1e3d2f;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: #555555;
+      font-size: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .painel {
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid #e2e8e5;
+    }
+
+    .controles-topo {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .abas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .aba-btn {
+      padding: 10px 14px;
+      border: 1px solid #1e3d2f;
+      background: #ffffff;
+      color: #1e3d2f;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .aba-btn.ativa {
+      background: #1e3d2f;
+      color: #ffffff;
+    }
+
+    .campo-busca {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5d0;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    .titulo-secao {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: #1e3d2f;
+      border-bottom: 1px solid #e6ece9;
+      padding-bottom: 8px;
+    }
+
+    .item-linha {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr 1.3fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f2f1;
+    }
+
+    .item-linha.sem-maturacao {
+      grid-template-columns: 2.1fr 1.6fr auto;
+    }
+
+    @media (max-width: 680px) {
+      .item-linha,
+      .item-linha.sem-maturacao {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .nome-produto {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .status-carrinho {
+      display: block;
+      color: #15803d;
+      font-size: 12px;
+      margin-top: 3px;
+      font-weight: bold;
+    }
+
+    select,
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5d0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .qtd-livre {
+      margin-top: 6px;
+    }
+
+    .btn-inserir {
+      background: #1e3d2f;
+      color: #ffffff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .btn-inserir:hover {
+      background: #152b21;
+    }
+
+    .carrinho-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #eef2f0;
+      font-size: 13px;
+    }
+
+    .btn-remover {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-limpar {
+      margin-top: 10px;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      width: 100%;
+    }
+
+    .grupo-campo {
+      margin-top: 10px;
+    }
+
+    .grupo-campo label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    .btn-whatsapp {
+      margin-top: 14px;
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-whatsapp:hover {
+      background: #15803d;
+    }
+
+    .aviso-erro {
+      color: #b91c1c;
+      font-size: 12px;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+
+    .vazio {
+      color: #6b7280;
+      font-size: 13px;
+      padding: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🍌 Banca do Mané 🍅</h1>
+      <p>Mercado Municipal - Box 43 a 48 | Poços de Caldas - MG</p>
+    </header>
+
+    <div class="layout">
+      <section class="painel">
+        <div class="controles-topo">
+          <div class="abas" id="abas"></div>
+          <input
+            type="text"
+            id="campoBusca"
+            class="campo-busca"
+            placeholder="Buscar produto pelo nome..."
+          />
+        </div>
+
+        <h2 class="titulo-secao" id="tituloSecao"></h2>
+        <div id="listaProdutos"></div>
+      </section>
+
+      <aside class="painel">
+        <h2 class="titulo-secao">🛒 Seu Carrinho</h2>
+        <div id="itensCarrinho"></div>
+        <button type="button" class="btn-limpar" id="btnLimpar">🗑️ Limpar Tudo</button>
+
+        <h3 class="titulo-secao" style="margin-top: 20px;">👤 Identificação</h3>
+
+        <div class="grupo-campo">
+          <label for="clienteNome">Seu Nome *</label>
+          <input type="text" id="clienteNome" placeholder="Digite seu nome" />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="clienteTel">Telefone *</label>
+          <input type="tel" id="clienteTel" placeholder="(35) 99999-9999" />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="clienteEnd">Endereço *</label>
+          <input type="text" id="clienteEnd" placeholder="Rua, número, bairro" />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="clienteEmail">E-mail</label>
+          <input type="email" id="clienteEmail" placeholder="opcional" />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="clienteObs">Observações</label>
+          <textarea id="clienteObs" rows="2" placeholder="Ex.: entrega de manhã, trocar por maduro..."></textarea>
+        </div>
+
+        <div class="aviso-erro" id="mensagemErro"></div>
+        <button type="button" class="btn-whatsapp" id="btnEnviarWhatsApp">
+          📲 Enviar Pedido no WhatsApp
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMERO = "553537210088";
+
+    const opMaturacao = ["Normal", "Mais verde", "Mais maduro"];
+    const opPesoKg = ["1 KG", "2 KG", "3 KG", "Meio KG (500 gr)", "Unidade", "✏️ Outra quantidade (Digitar livremente)"];
+    const opPesoKgSimples = ["1 KG", "2 KG", "3 KG", "Meio KG (500 gr)", "✏️ Outra quantidade (Digitar livremente)"];
+    const opGramasLimpas = ["100 gr", "200 gr", "300 gr", "400 gr", "500 gr", "600 gr", "700 gr", "800 gr", "900 gr", "1 KG", "2 KG", "✏️ Outra quantidade (Digitar livremente)"];
+    const opUnidadeSimples = ["Unidade", "✏️ Outra quantidade (Digitar livremente)"];
+
+    const catalogo = {
+      "🍎 Frutas": [
+        ["🥑 ABACATE", opPesoKg, true],
+        ["🥑 AVOCADO", opPesoKg, true],
+        ["🍍 ABACAXI PÉROLA", ["Unidade", "2 Unidades", "3 Unidades", "✏️ Outra quantidade (Digitar livremente)"], true],
+        ["🍑 AMEIXA AMARELA", opPesoKg, true],
+        ["🍑 AMEIXA VERMELHA", opPesoKg, true],
+        ["🍈 ATEMÓIA", opPesoKg, true],
+        ["🌵 PITAYA", opPesoKg, true],
+        ["🍌 BANANA NANICA", ["Unidade", "Penca", "2 Pencas", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🍌 BANANA PRATA", ["Unidade", "Penca", "2 Pencas", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🥭 CAQUI", ["Bandeja", "2 Bandejas", "Unidade", "✏️ Outra quantidade (Digitar livremente)"], true],
+        ["⭐ CARAMBOLA", ["Bandeja", "2 Bandejas", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["FIGO", ["Bandeja", "2 Bandejas", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🍐 GOIABA", opPesoKg, true],
+        ["🍊 LARANJA BAIANA", opPesoKg, false],
+        ["🍊 LARANJA LIMA", opPesoKg, false],
+        ["🍊 LARANJA PERA", opPesoKg, false],
+        ["🍋 LIMA DA PÉRSIA", opPesoKg, false],
+        ["🍋 LIMÃO CRAVO", opPesoKg, false],
+        ["🍋 LIMÃO SICILIANO", opPesoKg, false],
+        ["🍋 LIMÃO TAITI", opPesoKg, false],
+        ["🍏 MAÇÃ ARGENTINA", opPesoKg, false],
+        ["🍎 MAÇÃ NAC. FUJI", opPesoKg, false],
+        ["🍎 MAÇÃ NACIONAL GALA", opPesoKg, false],
+        ["🍏 MAÇÃ VERDE", opPesoKg, false],
+        ["🍈 MAMÃO PAPAYA", opPesoKg, true],
+        ["🍈 MAMÃO FORMOSA", opPesoKg, true],
+        ["🥭 MANGA PALMER", ["Unidade", "2 Unidades", "✏️ Outra quantidade (Digitar livremente)"], true],
+        ["🥭 MANGA TOMMY", ["Unidade", "2 Unidades", "✏️ Outra quantidade (Digitar livremente)"], true],
+        ["🟣 MARACUJÁ", opPesoKg, false],
+        ["🍉 MELANCIA", ["Inteira", "Meia", "Um Quarto", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🍉 MELANCIA BABY", opUnidadeSimples, false],
+        ["🍈 MELÃO", ["Unidade", "2 Unidades", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🍊 MEXERICA CRAVO", opPesoKg, false],
+        ["🍊 MEXERICA MURGOTE", opPesoKg, false],
+        ["🍊 MEXERICA POKÃ", opPesoKg, false],
+        ["🍊 MEXERICA CHEIROSINHA", opPesoKg, false],
+        ["🍓 MORANGO", ["Bandeja", "2 Bandejas", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🍑 NECTARINA", opPesoKg, true],
+        ["🍐 PERA", opPesoKg, true],
+        ["🍑 PÊSSEGO BRANCO", opPesoKg, true],
+        ["🍑 PÊSSEGO AMARELO", opPesoKg, true],
+        ["🍇 UVA SEM SEMENTE VERDE", ["Bandeja", "2 Bandejas", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🍇 UVA SEM SEMENTE ROXA", ["Bandeja", "2 Bandejas", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🍇 UVA COMUM", opPesoKgSimples, false],
+        ["🥝 KIWI", opPesoKg, true]
+      ],
+      "🥬 Verduras e Temperos": [
+        ["🥬 ACELGA", opUnidadeSimples, false],
+        ["🌿 AGRIÃO", opUnidadeSimples, false],
+        ["🥗 ALFACE AMERICANA", opUnidadeSimples, false],
+        ["🥗 ALFACE CRESPA", opUnidadeSimples, false],
+        ["🥗 ALFACE ROXA", opUnidadeSimples, false],
+        ["🥗 ALFACE LISA", opUnidadeSimples, false],
+        ["🥗 ALFACE MIMOSA", opUnidadeSimples, false],
+        ["🧅 ALHO PORÓ", opUnidadeSimples, false],
+        ["🌿 ALMEIRÃO", opUnidadeSimples, false],
+        ["🥦 BRÓCOLIS COMUM", opUnidadeSimples, false],
+        ["🥦 BRÓCOLIS JAPONÊS", opUnidadeSimples, false],
+        ["🌿 CHEIRO VERDE", opUnidadeSimples, false],
+        ["🥬 CHICÓRIA", opUnidadeSimples, false],
+        ["🌿 COENTRO", opUnidadeSimples, false],
+        ["🥬 COUVE", opUnidadeSimples, false],
+        ["🌿 ESPINAFRE", opUnidadeSimples, false],
+        ["🌿 HORTELÃ", opUnidadeSimples, false],
+        ["🔴 RABANETE", opUnidadeSimples, false],
+        ["🥬 REPOLHO", opUnidadeSimples, false],
+        ["🌿 RÚCULA", opUnidadeSimples, false],
+        ["🌿 SALSA", opUnidadeSimples, false],
+        ["🌿 SALSÃO", opUnidadeSimples, false],
+        ["🌿 MANJERICÃO", opUnidadeSimples, false],
+        ["🌿 ALECRIM", opUnidadeSimples, false],
+        ["🌿 TOMILHO", opUnidadeSimples, false],
+        ["🫚 GENGIBRE", opPesoKg, false],
+        ["🌽 FARINHA DE MILHO", ["Pacote 500 gr", "2 Pacotes 500 gr"], false],
+        ["🫘 FEIJÃO CARIOQUINHA", opPesoKgSimples, false],
+        ["🥚 OVO CAIPIRA", ["Caixa com 12 (Dúzia)", "2 Caixas"], false],
+        ["🥚 OVO VERMELHO", ["Caixa com 12 (Dúzia)", "2 Caixas"], false],
+        ["🥥 COCO VERDE", ["Unidade", "2 Unidades"], false],
+        ["🫙 PALMITO", ["Vidro"], false],
+        ["🍄 COGUMELO PORTOBELO", ["Bandeja"], false],
+        ["🍄 COGUMELO PARIS", ["Bandeja"], false],
+        ["🍄 COGUMELO SHITAKE", ["Bandeja"], false],
+        ["🍄 COGUMELO SHIMEGI", ["Bandeja"], false],
+        ["🧊 TOFU", ["Unidade"], false],
+        ["🌱 BROTO", ["Unidade"], false],
+        ["🌸 FLOR COMESTÍVEL", ["Bandeja"], false],
+        ["🥤 POLPA DE FRUTAS", ["Pacote 100 gr"], false]
+      ],
+      "🥔 Legumes e Tubérculos": [
+        ["🧄 ALHO", opPesoKg, false],
+        ["🎃 ABÓBORA MADURA", ["2 dedos", "3 dedos", "1 KG", "2 KG", "Meio KG (500 gr)", "✏️ Outra quantidade (Digitar livremente)"], false],
+        ["🥒 ABOBRINHA CAIPIRA", opPesoKg, false],
+        ["🥒 ABOBRINHA ITÁLIA", opPesoKg, false],
+        ["🍠 BATATA DOCE", opPesoKg, false],
+        ["🥔 BATATA LAVADA", opPesoKg, false],
+        ["🥔 BATATA SUJA", opPesoKg, false],
+        ["🥔 BATATA ASTERIX", opPesoKg, false],
+        ["🥔 BATATA PIRULITO", opPesoKg, false],
+        ["🍆 BERINGELA", opPesoKg, false],
+        ["🟣 BETERRABA", opPesoKg, false],
+        ["🎃 ABÓBORA CABOTIÃ", ["Inteira", "Metade", "Um Quarto"], false],
+        ["🎃 ABÓBORA CABOTIÃ PICADA", ["Bandeja"], false],
+        ["🧅 CEBOLA ROXA", opPesoKg, false],
+        ["🧅 CEBOLA", opPesoKg, false],
+        ["🥕 CENOURA", opPesoKg, false],
+        ["🥦 COUVE-FLOR", ["Unidade"], false],
+        ["🥒 CHUCHU", opPesoKg, false],
+        ["🫛 ERVILHA DEBULHADA CONGELADA", ["Pacote 200 gr"], false],
+        ["🫛 ERVILHA TORTA", ["Bandeja 200 gr"], false],
+        ["🥔 INHAME", opPesoKg, false],
+        ["🟢 JILÓ", opPesoKg, false],
+        ["🍠 MANDIOCA DESCASCADA CONGELADA", ["Pacote 1 KG", "2 Pacotes 1 KG"], false],
+        ["🥕 MANDIOQUINHA", opPesoKg, false],
+        ["🌽 MILHO VERDE", ["Bandeja com 5 unidades"], false],
+        ["🎃 MORANGA", ["Unidade"], false],
+        ["🌶️ PIMENTA DEDO DE MOÇA", opPesoKg, false],
+        ["🌶️ PIMENTA GODÊ", opPesoKg, false],
+        ["🫑 PIMENTÃO VERDE", opPesoKg, false],
+        ["🫑 PIMENTÃO AMARELO", opPesoKg, false],
+        ["🫑 PIMENTÃO VERMELHO", opPesoKg, false],
+        ["🥒 PEPINO COMUM", opPesoKg, false],
+        ["🥒 PEPINO JAPONÊS", opPesoKg, false],
+        ["🟢 QUIABO", opGramasLimpas, false],
+        ["🍅 TOMATE CEREJA", opGramasLimpas, false],
+        ["🍅 TOMATE MOLHO", opPesoKg, false],
+        ["🍅 TOMATE SALADA", opPesoKg, false],
+        ["🍅 TOMATE HOLANDÊS", opPesoKg, false],
+        ["🍅 TOMATE COQUETEL", opGramasLimpas, false],
+        ["🫛 VAGEM", opGramasLimpas, false]
+      ]
+    };
+
+    let setorAtual = Object.keys(catalogo)[0];
+    let termoBusca = "";
+    const carrinho = {};
+
+    const elAbas = document.getElementById("abas");
+    const elBusca = document.getElementById("campoBusca");
+    const elTituloSecao = document.getElementById("tituloSecao");
+    const elListaProdutos = document.getElementById("listaProdutos");
+    const elItensCarrinho = document.getElementById("itensCarrinho");
+    const elMensagemErro = document.getElementById("mensagemErro");
+
+    function renderAbas() {
+      elAbas.innerHTML = "";
+      Object.keys(catalogo).forEach((setor) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "aba-btn" + (setor === setorAtual && !termoBusca ? " ativa" : "");
+        btn.textContent = setor;
+        btn.addEventListener("click", () => {
+          setorAtual = setor;
+          termoBusca = "";
+          elBusca.value = "";
+          renderAbas();
+          renderProdutos();
+        });
+        elAbas.appendChild(btn);
+      });
+    }
+
+    function obterItensFiltrados() {
+      const busca = termoBusca.trim().toLowerCase();
+      if (!busca) {
+        return catalogo[setorAtual];
+      }
+      const resultados = [];
+      Object.values(catalogo).forEach((itens) => {
+        itens.forEach((item) => {
+          if (item[0].toLowerCase().includes(busca)) {
+            resultados.push(item);
+          }
+        });
+      });
+      return resultados;
+    }
+
+    function renderProdutos() {
+      const itens = obterItensFiltrados();
+      elTituloSecao.textContent = termoBusca.trim()
+        ? `🔎 Resultados para "${termoBusca.trim()}"`
+        : `📋 Lista de ${setorAtual}`;
+
+      elListaProdutos.innerHTML = "";
+
+      if (itens.length === 0) {
+        elListaProdutos.innerHTML = '<p class="vazio">Nenhum produto encontrado.</p>';
+        return;
+      }
+
+      itens.forEach(([produto, opcoesMedida, permiteMaturacao]) => {
+        const linha = document.createElement("div");
+        linha.className = "item-linha" + (permiteMaturacao ? "" : " sem-maturacao");
+
+        const colNome = document.createElement("div");
+        colNome.innerHTML = `<span class="nome-produto">${produto}</span>`;
+        if (carrinho[produto]) {
+          colNome.innerHTML += `<span class="status-carrinho">✔ Carrinho: ${carrinho[produto]}</span>`;
+        }
+        linha.appendChild(colNome);
+
+        let selectMat = null;
+        if (permiteMaturacao) {
+          const colMat = document.createElement("div");
+          selectMat = document.createElement("select");
+          opMaturacao.forEach((m) => {
+            const opt = document.createElement("option");
+            opt.value = m;
+            opt.textContent = m;
+            selectMat.appendChild(opt);
+          });
+          colMat.appendChild(selectMat);
+          linha.appendChild(colMat);
+        }
+
+        const colTipo = document.createElement("div");
+        const selectTipo = document.createElement("select");
+        opcoesMedida.forEach((op) => {
+          const opt = document.createElement("option");
+          opt.value = op;
+          opt.textContent = op;
+          selectTipo.appendChild(opt);
+        });
+
+        const inputLivre = document.createElement("input");
+        inputLivre.type = "text";
+        inputLivre.className = "qtd-livre";
+        inputLivre.placeholder = "Ex.: 1kg, 2 maços...";
+        inputLivre.style.display = "none";
+
+        selectTipo.addEventListener("change", () => {
+          inputLivre.style.display = selectTipo.value.includes("Outra quantidade") ? "block" : "none";
+        });
+
+        colTipo.appendChild(selectTipo);
+        colTipo.appendChild(inputLivre);
+        linha.appendChild(colTipo);
+
+        const colBtn = document.createElement("div");
+        const btnInserir = document.createElement("button");
+        btnInserir.type = "button";
+        btnInserir.className = "btn-inserir";
+        btnInserir.textContent = "Inserir ➕";
+        btnInserir.addEventListener("click", () => {
+          let qtdFinal = selectTipo.value;
+          if (selectTipo.value.includes("Outra quantidade")) {
+            if (!inputLivre.value.trim()) {
+              elMensagemErro.textContent = `Digite a quantidade de ${produto}.`;
+              return;
+            }
+            qtdFinal = inputLivre.value.trim();
+          }
+
+          elMensagemErro.textContent = "";
+          if (permiteMaturacao && selectMat && selectMat.value !== "Normal") {
+            carrinho[produto] = `${qtdFinal} (${selectMat.value})`;
+          } else {
+            carrinho[produto] = qtdFinal;
+          }
+
+          renderProdutos();
+          renderCarrinho();
+        });
+
+        colBtn.appendChild(btnInserir);
+        linha.appendChild(colBtn);
+
+        elListaProdutos.appendChild(linha);
+      });
+    }
+
+    function renderCarrinho() {
+      const entradas = Object.entries(carrinho);
+      elItensCarrinho.innerHTML = "";
+
+      if (entradas.length === 0) {
+        elItensCarrinho.innerHTML = '<p class="vazio">Nenhum item adicionado.</p>';
+        return;
+      }
+
+      entradas.forEach(([produto, qtd]) => {
+        const div = document.createElement("div");
+        div.className = "carrinho-item";
+
+        const texto = document.createElement("span");
+        texto.textContent = `• ${produto}: ${qtd}`;
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn-remover";
+        btnDel.textContent = "❌";
+        btnDel.addEventListener("click", () => {
+          delete carrinho[produto];
+          renderProdutos();
+          renderCarrinho();
+        });
+
+        div.appendChild(texto);
+        div.appendChild(btnDel);
+        elItensCarrinho.appendChild(div);
+      });
+    }
+
+    elBusca.addEventListener("input", (e) => {
+      termoBusca = e.target.value;
+      renderAbas();
+      renderProdutos();
+    });
+
+    document.getElementById("btnLimpar").addEventListener("click", () => {
+      Object.keys(carrinho).forEach((k) => delete carrinho[k]);
+      elMensagemErro.textContent = "";
+      renderProdutos();
+      renderCarrinho();
+    });
+
+    document.getElementById("btnEnviarWhatsApp").addEventListener("click", () => {
+      const nome = document.getElementById("clienteNome").value.trim();
+      const tel = document.getElementById("clienteTel").value.trim();
+      const end = document.getElementById("clienteEnd").value.trim();
+      const email = document.getElementById("clienteEmail").value.trim();
+      const obs = document.getElementById("clienteObs").value.trim();
+      const itens = Object.entries(carrinho);
+
+      if (itens.length === 0) {
+        elMensagemErro.textContent = "Adicione pelo menos um item ao carrinho.";
+        return;
+      }
+
+      if (!nome || !tel || !end) {
+        elMensagemErro.textContent = "Preencha Nome, Telefone e Endereço.";
+        return;
+      }
+
+      elMensagemErro.textContent = "";
+
+      const linhas = [
+        "*BANCA DO MANÉ - NOVO PEDIDO*",
+        "Mercado Municipal - Box 43 a 48 | Poços de Caldas - MG",
+        "",
+        `*Cliente:* ${nome}`,
+        `*Telefone:* ${tel}`,
+        `*Endereço:* ${end}`
+      ];
+
+      if (email) {
+        linhas.push(`*E-mail:* ${email}`);
+      }
+
+      linhas.push("", "*Itens solicitados:*");
+      itens.forEach(([produto, qtd]) => {
+        linhas.push(`- ${produto}: ${qtd}`);
+      });
+
+      if (obs) {
+        linhas.push("", `*Observações:* ${obs}`);
+      }
+
+      const textoCodificado = encodeURIComponent(linhas.join("\n"));
+      const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${textoCodificado}`;
+      window.open(url, "_blank");
+    });
+
+    renderAbas();
+    renderProdutos();
+    renderCarrinho();
+  </script>
+</body>
+</html>
